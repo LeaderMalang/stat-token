@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAT Token — Proof Submission</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 600px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      padding: 36px 40px 28px;
+      color: #fff;
+    }
+
+    .logo { font-size: 32px; margin-bottom: 12px; }
+
+    .card-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .card-header p  { font-size: 14px; opacity: 0.85; line-height: 1.5; }
+
+    .card-body { padding: 36px 40px; }
+
+    .reward-banner {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      font-size: 14px;
+      color: #2e7d32;
+    }
+    .reward-banner strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+    .form-group { margin-bottom: 22px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    label .req { color: #e53935; margin-left: 2px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111827;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+    }
+    input.error, select.error, textarea.error { border-color: #e53935; }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .hint { font-size: 12px; color: #6b7280; margin-top: 5px; }
+
+    .stat-select-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f3f4f6;
+      margin: 28px 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+    }
+
+    .wallet-input-wrap { position: relative; }
+    .wallet-input-wrap input { padding-right: 44px; font-family: monospace; font-size: 13px; }
+    .paste-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e8f0fe;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #1a73e8;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .paste-btn:hover { background: #d2e3fc; }
+
+    .checkbox-group { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; }
+    .checkbox-group input[type=checkbox] {
+      width: 16px; height: 16px; min-width: 16px;
+      margin-top: 2px; cursor: pointer;
+      accent-color: #1a73e8;
+    }
+    .checkbox-group label { font-size: 13px; font-weight: 400; color: #374151; margin: 0; cursor: pointer; }
+    .checkbox-group a { color: #1a73e8; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover  { background: #1557b0; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .msg {
+      display: none;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 14px;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+    .msg.success { background: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; display: block; }
+    .msg.error   { background: #ffebee; border: 1px solid #ef9a9a; color: #c62828; display: block; }
+
+    .card-footer {
+      background: #f9fafb;
+      border-top: 1px solid #f3f4f6;
+      padding: 18px 40px;
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: center;
+    }
+    .card-footer a { color: #1a73e8; text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .card-header, .card-body { padding: 28px 24px; }
+      .stat-select-group { grid-template-columns: 1fr; }
+      .card-footer { padding: 18px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="logo">⚡</div>
+    <h1>STAT Token Proof Submission</h1>
+    <p>Submit proof of your activity to earn STAT tokens. All submissions are reviewed by the admin team within 24–48 hours.</p>
+  </div>
+
+  <div class="card-body">
+    <div class="reward-banner">
+      <strong>💰 STAT Reward Rates</strong>
+      Shopify Purchase: 1 STAT per $1 spent &nbsp;|&nbsp;
+      Referral: 50 STAT per referral &nbsp;|&nbsp;
+      Social Share: 10 STAT per post
+    </div>
+
+    <form id="proofForm" novalidate>
+
+      <!-- Personal Info -->
+      <p class="section-title">Your Information</p>
+
+      <div class="form-group">
+        <label for="name">Full Name <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="John Smith" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="john@example.com" autocomplete="email" />
+        <p class="hint">Your discount code will be sent to this email.</p>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Wallet -->
+      <p class="section-title">Solana Wallet</p>
+
+      <div class="form-group">
+        <label for="wallet">Wallet Address <span class="req">*</span></label>
+        <div class="wallet-input-wrap">
+          <input type="text" id="wallet" name="wallet" placeholder="e.g. 9KVKS4Wusw9m7drbc7KESJoJyiycVcp8waAxH8FKsNUg" spellcheck="false" />
+          <button type="button" class="paste-btn" onclick="pasteWallet()">Paste</button>
+        </div>
+        <p class="hint">Phantom or Solflare wallet address. This is where STAT tokens will be sent.</p>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Proof -->
+      <p class="section-title">Proof of Activity</p>
+
+      <div class="form-group">
+        <label for="proofType">Activity Type <span class="req">*</span></label>
+        <select id="proofType" name="proofType" onchange="updateProofHint()">
+          <option value="">— Select activity —</option>
+          <option value="Shopify Purchase">Shopify Purchase</option>
+          <option value="Referral">Referral</option>
+          <option value="Social Share">Social Share (Twitter / Instagram / TikTok)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="proofDetail">Proof Details <span class="req">*</span></label>
+        <textarea id="proofDetail" name="proofDetail" placeholder="Describe your activity and paste any relevant links, order numbers, or screenshots..."></textarea>
+        <p class="hint" id="proofHint">Provide as much detail as possible to speed up your review.</p>
+      </div>
+
+      <div class="stat-select-group">
+        <div class="form-group">
+          <label for="statRequested">STAT Amount Requested <span class="req">*</span></label>
+          <input type="number" id="statRequested" name="statRequested" placeholder="e.g. 100" min="1" step="1" />
+        </div>
+        <div class="form-group">
+          <label for="orderRef">Order / Reference #</label>
+          <input type="text" id="orderRef" name="orderRef" placeholder="e.g. #1234 (if applicable)" />
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Consent -->
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="consent" name="consent" />
+          <label for="consent">
+            I confirm that the information submitted is accurate and that I am the owner of the wallet address provided.
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Proof →</button>
+
+      <div class="msg" id="successMsg">
+        ✅ <strong>Submission received!</strong><br/>
+        Your proof has been logged and will be reviewed within 24–48 hours.
+        Once approved, STAT tokens will be sent to your wallet and you'll receive a confirmation email.
+        <br/><br/>
+        <strong>Your reference number:</strong> <span id="refNumber"></span>
+      </div>
+      <div class="msg" id="errorMsg"></div>
+
+    </form>
+  </div>
+
+  <div class="card-footer">
+    Need help? <a href="https://phantom.app/help" target="_blank">Phantom Guide</a> &nbsp;·&nbsp;
+    <a href="https://solflare.com/support" target="_blank">Solflare Guide</a> &nbsp;·&nbsp;
+    Contact the STAT team for support.
+  </div>
+</div>
+
+<script>
+  // ── CONFIGURATION ─────────────────────────────────────────────────────────
+  // After deploying Code.gs as a Web App, paste the URL here:
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSJO7wcDlx2Pq4BpnyPAA4kKIsByxgYCeSt3BQBTmNuM45R5VBvT5nTHEz8JU4qbQSqg/exec";
+
+  // ── PROOF HINT ────────────────────────────────────────────────────────────
+  const hints = {
+    "Shopify Purchase":  "Paste your Shopify order number and order confirmation URL.",
+    "Referral":          "Provide the name and email of the person you referred.",
+    "Social Share":      "Paste the direct link to your post (tweet, Instagram post, TikTok, etc.).",
+    "Other":             "Describe your activity in detail so the admin team can verify it.",
+    "":                  "Provide as much detail as possible to speed up your review.",
+  };
+
+  function updateProofHint() {
+    const type = document.getElementById("proofType").value;
+    document.getElementById("proofHint").textContent = hints[type] || hints[""];
+    document.getElementById("proofDetail").placeholder = hints[type] || "";
+  }
+
+  // ── PASTE WALLET ──────────────────────────────────────────────────────────
+  async function pasteWallet() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById("wallet").value = text.trim();
+    } catch {
+      document.getElementById("wallet").focus();
+    }
+  }
+
+  // ── VALIDATION ────────────────────────────────────────────────────────────
+  function validateWallet(addr) {
+    return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr.trim());
+  }
+
+  function setError(id, hasError) {
+    document.getElementById(id).classList.toggle("error", hasError);
+  }
+
+  function validate(data) {
+    let ok = true;
+    if (!data.name.trim())                     { setError("name", true);         ok = false; }
+    if (!data.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { setError("email", true); ok = false; }
+    if (!validateWallet(data.wallet))          { setError("wallet", true);       ok = false; }
+    if (!data.proofType)                       { setError("proofType", true);    ok = false; }
+    if (!data.proofDetail.trim())              { setError("proofDetail", true);  ok = false; }
+    if (!data.statRequested || data.statRequested < 1) { setError("statRequested", true); ok = false; }
+    if (!document.getElementById("consent").checked) {
+      document.getElementById("consent").style.outline = "2px solid #e53935";
+      ok = false;
+    }
+    return ok;
+  }
+
+  // Clear errors on input
+  ["name","email","wallet","proofType","proofDetail","statRequested"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => setError(id, false));
+  });
+  document.getElementById("consent").addEventListener("change", () => {
+    document.getElementById("consent").style.outline = "";
+  });
+
+  // ── SUBMIT ────────────────────────────────────────────────────────────────
+  document.getElementById("proofForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      name:          document.getElementById("name").value,
+      email:         document.getElementById("email").value,
+      wallet:        document.getElementById("wallet").value.trim(),
+      proofType:     document.getElementById("proofType").value,
+      proofDetail:   document.getElementById("proofDetail").value,
+      statRequested: Number(document.getElementById("statRequested").value),
+      orderRef:      document.getElementById("orderRef").value,
+    };
+
+    if (!validate(data)) {
+      document.getElementById("errorMsg").textContent =
+        "⚠️ Please fill in all required fields correctly.";
+      document.getElementById("errorMsg").style.display = "block";
+      return;
+    }
+
+    document.getElementById("errorMsg").style.display = "none";
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+
+    try {
+      // Must use text/plain — no-cors blocks application/json Content-Type.
+      // Apps Script doPost receives the JSON string via e.postData.contents.
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body:   JSON.stringify(data),
+        mode:   "no-cors",
+        // No Content-Type header → browser defaults to text/plain (allowed in no-cors)
+      });
+
+      // no-cors always returns an opaque response — we cannot read success/failure.
+      // If the URL is correct and the script is deployed, the row appears in Sheets.
+      const ref = "STAT-" + Date.now().toString(36).toUpperCase();
+      document.getElementById("refNumber").textContent = ref;
+      document.getElementById("successMsg").style.display = "block";
+      document.getElementById("proofForm").style.display  = "none";
+
+    } catch (err) {
+      document.getElementById("errorMsg").textContent =
+        "❌ Submission failed. Please check your internet connection and try again.";
+      document.getElementById("errorMsg").style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Submit Proof →";
+    }
+  });
+</script>
+</body>
+</html>

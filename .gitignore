@@ -1,0 +1,53 @@
+# ── SECRETS — never commit these ──────────────────────────────────────────────
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Solana keypair files (JSON byte arrays or base58 keys)
+*.json.key
+keypair.json
+deployer-keypair.json
+wallet.json
+id.json
+*-keypair.json
+*-wallet.json
+*.pem
+*.key
+
+# ── Dependencies ───────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Build output ───────────────────────────────────────────────────────────────
+dist/
+build/
+out/
+.next/
+.nuxt/
+
+# ── OS / editor noise ─────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+.Spotlight-V100
+.Trashes
+
+.idea/
+.vscode/settings.json
+*.sublime-workspace
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+.cache/
+.temp/
+tmp/

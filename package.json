@@ -1,0 +1,21 @@
+{
+  "name": "stat-token-deployment",
+  "version": "1.0.0",
+  "description": "STAT Token Phase 1 MVP - Deployment Scripts",
+  "main": "scripts/deploy-stat-token.js",
+  "type": "module",
+  "scripts": {
+    "deploy": "node scripts/deploy-stat-token.js",
+    "resume": "node scripts/resume-vesting.js"
+  },
+  "dependencies": {
+    "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
+    "@solana/spl-token": "^0.4.6",
+    "@solana/spl-token-metadata": "^0.1.2",
+    "@solana/web3.js": "^1.91.8",
+    "@streamflow/stream": "^8.2.1",
+    "bn.js": "^5.2.1",
+    "bs58": "^6.0.0",
+    "dotenv": "^16.4.5"
+  }
+}
